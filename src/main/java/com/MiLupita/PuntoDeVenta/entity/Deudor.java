@@ -1,9 +1,13 @@
 package com.MiLupita.PuntoDeVenta.entity;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
 @Table(name = "Deudores")
+@Getter
+@Setter
 public class Deudor {
 
     @Id
@@ -20,6 +24,4 @@ public class Deudor {
 
     @Column(name = "Monto_pendiente")
     private Float montoPendiente;
-
-    // getters y setters
 }

@@ -1,10 +1,14 @@
 package com.MiLupita.PuntoDeVenta.entity;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "Ventas")
+@Getter
+@Setter
 public class Venta {
 
     @Id
@@ -23,6 +27,4 @@ public class Venta {
 
     @Column(name = "Monto_resivido") // typo original de la BD, se respeta el nombre de columna
     private Float montoRecibido;
-
-    // getters y setters
 }

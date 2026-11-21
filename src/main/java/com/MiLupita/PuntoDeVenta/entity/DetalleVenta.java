@@ -1,9 +1,13 @@
 package com.MiLupita.PuntoDeVenta.entity;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
 @Table(name = "Detalles_venta")
+@Getter
+@Setter
 public class DetalleVenta {
 
     @Id
@@ -27,6 +31,4 @@ public class DetalleVenta {
 
     @Column(name = "Subtotal")
     private Float subtotal;
-
-    // getters y setters
 }
