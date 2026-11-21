@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><title>Iniciar sesión — Mi Lupita</title></head>
+<body>
+<h1>Punto de Venta Mi Lupita</h1>
+<form th:action="@{/login}" method="post">
+    <div>
+        <label>Usuario:</label>
+        <input type="text" name="username"/>
+    </div>
+    <div>
+        <label>Contraseña:</label>
+        <input type="password" name="password"/>
+    </div>
+    <button type="submit">Entrar</button>
+</form>
+<p th:if="${param.error}">Usuario o contraseña incorrectos</p>
+<p th:if="${param.logout}">Sesión cerrada correctamente</p>
+</body>
+</html>
