@@ -37,3 +37,4 @@ nbproject/private/
 nbproject/
 build.xml
 target/
+mydb_backup_*.sql
