@@ -1,0 +1,2 @@
+ALTER TABLE mydb.Proveedores
+  MODIFY Id_proveedor INT NOT NULL AUTO_INCREMENT;
