@@ -45,4 +45,11 @@ public class ProductoService {
         producto.setStock(producto.getStock() - cantidad);
         productoRepository.save(producto);
     }
+
+    public boolean tieneStockBajo(Producto producto) {
+        if (producto.getStockMinimo() == null || producto.getStock() == null) {
+            return false;
+        }
+        return producto.getStock() <= producto.getStockMinimo();
+    }
 }

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><title>Producto</title></head>
+<body>
+<h1>Datos del producto</h1>
+<form th:action="@{/productos}" th:object="${producto}" method="post">
+  <input type="hidden" th:field="*{id}"/>
+  Nombre: <input type="text" th:field="*{nombre}"/><br/>
+  Categoría: <input type="text" th:field="*{categoria}"/><br/>
+  Código de barras: <input type="text" th:field="*{codigoBarras}"/><br/>
+  Costo: <input type="number" step="0.01" th:field="*{costo}"/><br/>
+  Precio de venta: <input type="number" step="0.01" th:field="*{precioVenta}"/><br/>
+  Stock: <input type="number" th:field="*{stock}"/><br/>
+  Stock mínimo: <input type="number" th:field="*{stockMinimo}"/><br/>
+  <button type="submit">Guardar</button>
+</form>
+</body>
+</html>
