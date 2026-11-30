@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Ticket</title>
+  <style>
+    @media print {
+      .no-imprimir { display: none; }
+    }
+  </style>
+</head>
+<body>
+<h1>Ticket de venta</h1>
+<p>Fecha: <span th:text="${venta.fecha}"></span></p>
+<p>Método de pago: <span th:text="${venta.metodoPago}"></span></p>
+
+<table border="1" cellpadding="6">
+  <tr><th>Producto</th><th>Cantidad</th><th>Precio unitario</th><th>Subtotal</th></tr>
+  <tr th:each="d : ${detalles}">
+    <td th:text="${d.producto.nombre}"></td>
+    <td th:text="${d.cantidad}"></td>
+    <td th:text="${d.precioUnitario}"></td>
+    <td th:text="${d.subtotal}"></td>
+  </tr>
+</table>
+
+<p><strong>Total: <span th:text="${venta.total}"></span></strong></p>
+<p>Recibido: <span th:text="${venta.montoRecibido}"></span></p>
+
+<button class="no-imprimir" onclick="window.print()">Imprimir</button>
+<a class="no-imprimir" href="/venta">Nueva venta</a>
+</body>
+</html>

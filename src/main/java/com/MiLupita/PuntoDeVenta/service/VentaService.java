@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class VentaService {
@@ -32,11 +33,10 @@ public class VentaService {
     @Autowired
     private ProductoService productoService;
 
-    /**
-     * Registra una venta completa: calcula totales, descuenta stock,
-     * guarda la venta y sus detalles, y crea un Deudor si el pago fue parcial.
-     * Todo dentro de una sola transacción (si algo falla, no queda nada a medias).
-     */
+    public Optional<Venta> buscarPorId(Integer id) {
+        return ventaRepository.findById(id);
+    }
+
     @Transactional
     public Venta registrarVenta(Venta venta, List<DetalleVenta> detalles,
                                  Float montoRecibido, String nombreDeudor) {
@@ -71,7 +71,6 @@ public class VentaService {
             productoService.descontarStock(detalle.getProducto().getId(), detalle.getCantidad());
         }
 
-        // Pago incompleto => queda como venta a crédito (Deudor).
         if (montoRecibido < ventaGuardada.getTotal()) {
             Deudor deudor = new Deudor();
             deudor.setVenta(ventaGuardada);

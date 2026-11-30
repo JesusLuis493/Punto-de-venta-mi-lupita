@@ -1,0 +1,2 @@
+ALTER TABLE mydb.Ventas
+  ADD COLUMN Metodo_pago VARCHAR(20) NULL;
