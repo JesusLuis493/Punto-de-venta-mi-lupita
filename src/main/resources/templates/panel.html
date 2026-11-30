@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><title>Panel principal</title></head>
+<body>
+<h1>Panel principal</h1>
+
+<h2>Ventas de hoy</h2>
+<p>Total vendido hoy: <span th:text="${totalHoy}"></span></p>
+<p>Número de ventas hoy: <span th:text="${#lists.size(ventasHoy)}"></span></p>
+
+<h2>Top 3 productos más vendidos</h2>
+<table border="1" cellpadding="6">
+  <tr><th>Producto</th><th>Unidades vendidas</th></tr>
+  <tr th:each="fila : ${topProductos}">
+    <td th:text="${fila[0]}"></td>
+    <td th:text="${fila[1]}"></td>
+  </tr>
+</table>
+
+<p><a href="/productos">Ir a Productos</a></p>
+</body>
+</html>
