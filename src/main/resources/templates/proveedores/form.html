@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><title>Nuevo proveedor</title></head>
+<body>
+<h1>Nuevo proveedor</h1>
+<form th:action="@{/proveedores}" th:object="${proveedor}" method="post">
+Nombre: <input type="text" th:field="*{nombre}"/><br/>
+Direccion: <input type="text" th:field="*{direccion}"/><br/>
+Telefono: <input type="text" th:field="*{telefono}"/><br/>
+<button type="submit">Guardar</button>
+</form>
+</body>
+</html>

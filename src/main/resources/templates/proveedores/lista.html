@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><title>Proveedores</title></head>
+<body>
+<h1>Proveedores</h1>
+<a href="/proveedores/nuevo">Agregar proveedor</a> |
+<a href="/compras">Ver compras</a>
+<table border="1">
+<tr><th>Nombre</th><th>Direccion</th><th>Telefono</th></tr>
+<tr th:each="p : ${proveedores}">
+<td th:text="${p.nombre}"></td>
+<td th:text="${p.direccion}"></td>
+<td th:text="${p.telefono}"></td>
+</tr>
+</table>
+</body>
+</html>
