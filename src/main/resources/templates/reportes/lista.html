@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><title>Reportes</title></head>
+<body>
+<h1>Reportes</h1>
+
+<h2>Top 10 productos mas vendidos</h2>
+<table border="1">
+<tr><th>Producto</th><th>Cantidad vendida</th></tr>
+<tr th:each="p : ${topProductos}">
+<td th:text="${p[0]}"></td>
+<td th:text="${p[1]}"></td>
+</tr>
+</table>
+
+<h2>Ventas por rango de fechas</h2>
+<form th:action="@{/reportes}" method="get">
+Desde: <input type="date" name="fechaInicio" th:value="${fechaInicio}"/>
+Hasta: <input type="date" name="fechaFin" th:value="${fechaFin}"/>
+<button type="submit">Consultar</button>
+</form>
+
+<div th:if="${ventas != null}">
+<p>Total del rango: <span th:text="${totalRango}"></span></p>
+<a th:href="@{/reportes/ventas/csv(fechaInicio=${fechaInicio}, fechaFin=${fechaFin})}">Exportar CSV</a>
+<table border="1">
+<tr><th>ID</th><th>Fecha</th><th>Total</th><th>Metodo de pago</th></tr>
+<tr th:each="v : ${ventas}">
+<td th:text="${v.id}"></td>
+<td th:text="${v.fecha}"></td>
+<td th:text="${v.total}"></td>
+<td th:text="${v.metodoPago}"></td>
+</tr>
+</table>
+</div>
+
+<a href="/">Volver al panel</a>
+</body>
+</html>
