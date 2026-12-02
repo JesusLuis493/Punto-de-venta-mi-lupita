@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><title>Inventario</title></head>
+<body>
+<h1>Inventario</h1>
+
+<h2>Ajuste manual de stock</h2>
+<p th:if="${error}" th:text="${error}" style="color:red;"></p>
+<form th:action="@{/inventario/ajuste}" method="post">
+Producto:
+<select name="idProducto">
+<option th:each="p : ${productos}" th:value="${p.id}" th:text="${p.nombre} + ' (stock: ' + ${p.stock} + ')'"></option>
+</select>
+Tipo:
+<select name="tipo">
+<option value="ENTRADA">ENTRADA</option>
+<option value="SALIDA">SALIDA</option>
+</select>
+Cantidad: <input type="number" name="cantidad" min="1"/>
+<button type="submit">Registrar</button>
+</form>
+
+<h2>Historial de movimientos</h2>
+<table border="1">
+<tr><th>Producto</th><th>Tipo</th><th>Cantidad</th><th>Fecha</th></tr>
+<tr th:each="m : ${movimientos}">
+<td th:text="${m.producto.nombre}"></td>
+<td th:text="${m.tipo}"></td>
+<td th:text="${m.cantidad}"></td>
+<td th:text="${m.fecha}"></td>
+</tr>
+</table>
+
+<a href="/productos">Ver productos</a>
+</body>
+</html>

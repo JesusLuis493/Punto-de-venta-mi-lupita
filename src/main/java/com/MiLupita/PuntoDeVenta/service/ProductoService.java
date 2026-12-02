@@ -46,6 +46,16 @@ public class ProductoService {
         productoRepository.save(producto);
     }
 
+    // Usado por InventarioService para registrar entradas de mercancia.
+    public void aumentarStock(Integer idProducto, Integer cantidad) {
+        Producto producto = productoRepository.findById(idProducto)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Producto no encontrado: id " + idProducto));
+
+        producto.setStock(producto.getStock() + cantidad);
+        productoRepository.save(producto);
+    }
+
     public boolean tieneStockBajo(Producto producto) {
         if (producto.getStockMinimo() == null || producto.getStock() == null) {
             return false;
