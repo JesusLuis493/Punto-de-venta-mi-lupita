@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><title>Configuracion</title></head>
+<body>
+<h1>Configuracion del negocio</h1>
+<form th:action="@{/configuracion}" th:object="${configuracion}" method="post">
+Nombre del negocio: <input type="text" th:field="*{nombreNegocio}"/><br/>
+Porcentaje de impuesto: <input type="number" step="0.01" th:field="*{impuestoPorcentaje}"/><br/>
+<button type="submit">Guardar</button>
+</form>
+</body>
+</html>
