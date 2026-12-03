@@ -2,31 +2,113 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
   <title>Ticket</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
+    body {
+      font-family: 'IBM Plex Mono', monospace;
+      background-color: #e9e4d6;
+      color: #201D17;
+      margin: 0;
+      padding: 1.5rem 0;
+    }
+    .ticket {
+      max-width: 340px;
+      margin: 0 auto;
+      background-color: #F4F1EA;
+      border: 1px solid #D6D0BF;
+      padding: 1.25rem 1.5rem;
+      font-size: 0.85rem;
+    }
+    .ticket h1 {
+      font-size: 1rem;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin: 0 0 0.75rem;
+    }
+    .brand-bar-ticket {
+      width: 36px;
+      height: 3px;
+      background-color: #3F6B2C;
+      margin: 0 auto 1rem;
+    }
+    .meta p {
+      margin: 0.15rem 0;
+      display: flex;
+      justify-content: space-between;
+    }
+    hr {
+      border: none;
+      border-top: 1px dashed #D6D0BF;
+      margin: 0.75rem 0;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    table th {
+      text-align: left;
+      border-bottom: 1px dashed #D6D0BF;
+      padding-bottom: 0.25rem;
+      font-weight: 600;
+    }
+    table td { padding: 0.2rem 0; }
+    table td:last-child, table th:last-child { text-align: right; }
+    .total-row {
+      display: flex; justify-content: space-between;
+      font-size: 1.1rem; font-weight: 700; margin-top: 0.5rem;
+    }
+    .recibido-row {
+      display: flex; justify-content: space-between;
+      font-size: 0.85rem; color: #524F40;
+    }
+    .acciones {
+      max-width: 340px; margin: 1rem auto 0;
+      display: flex; gap: 0.5rem;
+    }
+    .acciones button, .acciones a {
+      font-family: 'IBM Plex Mono', monospace;
+      flex: 1; text-align: center; padding: 0.5rem;
+      border-radius: 0.4rem; border: 1px solid #3F6B2C;
+      background-color: #3F6B2C; color: #F4F1EA;
+      text-decoration: none; cursor: pointer;
+    }
+    .acciones a { background-color: transparent; color: #3F6B2C; }
     @media print {
+      body { background: none; padding: 0; }
+      .ticket { border: none; max-width: 100%; }
       .no-imprimir { display: none; }
     }
   </style>
 </head>
 <body>
-<h1>Ticket de venta</h1>
-<p>Fecha: <span th:text="${venta.fecha}"></span></p>
-<p>Método de pago: <span th:text="${venta.metodoPago}"></span></p>
-
-<table border="1" cellpadding="6">
-  <tr><th>Producto</th><th>Cantidad</th><th>Precio unitario</th><th>Subtotal</th></tr>
-  <tr th:each="d : ${detalles}">
-    <td th:text="${d.producto.nombre}"></td>
-    <td th:text="${d.cantidad}"></td>
-    <td th:text="${d.precioUnitario}"></td>
-    <td th:text="${d.subtotal}"></td>
-  </tr>
-</table>
-
-<p><strong>Total: <span th:text="${venta.total}"></span></strong></p>
-<p>Recibido: <span th:text="${venta.montoRecibido}"></span></p>
-
-<button class="no-imprimir" onclick="window.print()">Imprimir</button>
-<a class="no-imprimir" href="/venta">Nueva venta</a>
+<div class="ticket">
+  <h1>Mi Lupita</h1>
+  <div class="brand-bar-ticket"></div>
+  <div class="meta">
+    <p><span>Fecha:</span> <span th:text="${venta.fecha}"></span></p>
+    <p><span>Pago:</span> <span th:text="${venta.metodoPago}"></span></p>
+  </div>
+  <hr>
+  <table>
+    <tr><th>Producto</th><th>Cant.</th><th>P.U.</th><th>Subt.</th></tr>
+    <tr th:each="d : ${detalles}">
+      <td th:text="${d.producto.nombre}"></td>
+      <td th:text="${d.cantidad}"></td>
+      <td th:text="${d.precioUnitario}"></td>
+      <td th:text="${d.subtotal}"></td>
+    </tr>
+  </table>
+  <hr>
+  <div class="total-row">
+    <span>Total</span>
+    <span th:text="${venta.total}"></span>
+  </div>
+  <div class="recibido-row">
+    <span>Recibido</span>
+    <span th:text="${venta.montoRecibido}"></span>
+  </div>
+</div>
+<div class="acciones no-imprimir">
+  <button onclick="window.print()">Imprimir</button>
+  <a href="/venta">Nueva venta</a>
+</div>
 </body>
 </html>
