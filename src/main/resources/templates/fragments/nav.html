@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav th:fragment="nav" class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="/">Mi Lupita POS</a>
+    <div class="collapse navbar-collapse">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" href="/">Panel</a></li>
+        <li class="nav-item"><a class="nav-link" href="/productos">Productos</a></li>
+        <li class="nav-item"><a class="nav-link" href="/venta">Punto de venta</a></li>
+        <li class="nav-item"><a class="nav-link" href="/inventario">Inventario</a></li>
+        <li class="nav-item"><a class="nav-link" href="/proveedores">Proveedores</a></li>
+        <li class="nav-item"><a class="nav-link" href="/compras">Compras</a></li>
+        <li class="nav-item"><a class="nav-link" href="/reportes">Reportes</a></li>
+        <li class="nav-item"><a class="nav-link" href="/configuracion">Configuración</a></li>
+      </ul>
+      <form th:action="@{/logout}" method="post" class="d-flex">
+        <button class="btn btn-outline-light" type="submit">Salir</button>
+      </form>
+    </div>
+  </div>
+</nav>
+</body>
+</html>
