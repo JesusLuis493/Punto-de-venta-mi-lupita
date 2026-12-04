@@ -17,6 +17,7 @@ public class PanelController {
         model.addAttribute("ventasHoy", panelService.ventasDeHoy());
         model.addAttribute("totalHoy", panelService.totalVendidoHoy());
         model.addAttribute("topProductos", panelService.topProductosVendidos());
+        model.addAttribute("deudores", panelService.deudoresPendientes());
         return "panel";
     }
 }

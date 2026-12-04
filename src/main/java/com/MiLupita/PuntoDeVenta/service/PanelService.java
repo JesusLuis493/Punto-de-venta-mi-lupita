@@ -10,12 +10,22 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import com.MiLupita.PuntoDeVenta.entity.Deudor;
+import com.MiLupita.PuntoDeVenta.repository.DeudorRepository;
+import org.springframework.data.domain.Sort;
 
 @Service
 public class PanelService {
 
     @Autowired
     private VentaRepository ventaRepository;
+
+    @Autowired
+    private DeudorRepository deudorRepository;
+
+    public List<Deudor> deudoresPendientes() {
+        return deudorRepository.findAll(Sort.by(Sort.Direction.DESC, "id"));
+    }
 
     @Autowired
     private DetalleVentaRepository detalleVentaRepository;

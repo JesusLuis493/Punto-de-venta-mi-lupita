@@ -36,6 +36,21 @@
     </tr>
   </table>
 </div>
+
+<div class="card p-3 mt-4">
+  <h2 class="h5 mb-3">Deudores pendientes</h2>
+  <table class="table table-striped table-bordered mb-0">
+    <tr><th>Venta</th><th>Fecha</th><th>Nombre</th><th>Monto pendiente</th></tr>
+    <tr th:each="d : ${deudores}">
+      <td th:text="${d.venta.id}"></td>
+      <td th:text="${#temporals.format(d.venta.fecha, 'dd/MM/yyyy HH:mm')}"></td>
+      <td th:text="${d.nombre}"></td>
+      <td th:text="${d.montoPendiente}"></td>
+    </tr>
+  </table>
+  <p th:if="${#lists.isEmpty(deudores)}" class="text-muted mb-0 mt-2">No hay deudores pendientes.</p>
+</div>
+
 </div>
 </body>
 </html>
