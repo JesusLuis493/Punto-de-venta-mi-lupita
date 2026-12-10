@@ -1,142 +1,204 @@
-# Notas_Tecnicas
+# Notas Técnicas - Punto de Venta Mi Lupita (v2.0.0-spring-boot)
 
 ## 📋 Tabla de Contenidos
-- [Funcionamiento del login](#-Funcionamiento-del-login)
-- [Funcionamiento de la conexion mysql](#-Funcionamiento-de-la-conexion-mysql)
-- [Funcionamiento del conjunto de interfasez](#-Funcionamiento-del-conjunto-de-interfasez)
-- [Funcionamiento de la interfaz grafica de ventas](#-Funcionamiento-de-la-interfaz-grafica-de-ventas)
+- [1. Autenticación y Seguridad (Spring Security)](#1-autenticación-y-seguridad-spring-security)
+- [2. Persistencia de Datos y Modelo JPA](#2-persistencia-de-datos-y-modelo-jpa)
+- [3. Lógica Transaccional y Capa de Servicios](#3-lógica-transaccional-y-capa-de-servicios)
+- [4. Capa de Controladores y Vistas Thymeleaf](#4-capa-de-controladores-y-vistas-thymeleaf)
+- [5. Procedimientos Almacenados y Triggers en MySQL](#5-procedimientos-almacenados-y-triggers-en-mysql)
 
-## Funcionamiento del login
-El login esta compuesto de manera completamente aparte de la base de datos, esto implica que tanto el usuario/s como la contraseña/s estan expuestas directamente en el codigo del login, ubicado en el documento de `FrmLogin.java`.
-```java
-    private void Boton_EntradaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_Boton_EntradaActionPerformed
-    // Verificasion de usuario por medio de sus datos
-        FrmInterfazVentas ventas=new FrmInterfazVentas();
-        if (TFUsuario.getText().equals("Tu Usuario")&&TFContraseña.getText().equals("Tu Contraseña"))
-        {
-    // Cambio de ventanas
-        ventas.setVisible(true);
-        this.dispose();
-        }
-        else
-        {
-            TFError.setText("Error al iniciar sesion");
-        }
-```
 ---
 
-## Funcionamiento de la conexion mysql
-Para realizar la conexion de la base de datos en mysql a la interfaz de java primero se agrego el conector java a mysql descargado directamente de la pagina oficial de mysql, posterior a eso se crea el archivo `conexion.java` exportando las librerias ``java.sql.Connection`` y ``java.sql.DriverManager;`` para hacer uso de los metodos de coneccion ya existente, mientras que dentro del metodo principal se crea el metodo de coneccion indicando la ruta y los datos para la coneccion.
+## 1. Autenticación y Seguridad (Spring Security)
+
+En la versión 2.0.0, la autenticación ligera previa en Swing (credenciales en texto plano en `FrmLogin.java`) fue reemplazada completamente por un esquema seguro de producción basado en **Spring Security** y encriptación de contraseñas con **BCryptPasswordEncoder**.
+
+### 1.1 Configuración de Seguridad (`SecurityConfig.java`)
+El acceso al sistema se gestiona mediante reglas estrictas de autorización por roles (`ADMIN`, `SUPERVISOR`, `CAJERO`). Las contraseñas nunca se almacenan en texto plano y los archivos estáticos (`/css/**`) tienen acceso público para permitir que la pantalla de inicio de sesión cargue su diseño sin autenticación previa.
+
 ```java
-try {
-Class.forName("com.mysql.cj.jdbc.Driver");
-conectar=DriverManager.getConnection("jdbc:mysql://localhost/mybd","root","tu Contraseña");
-} catch (Exception e) {
-System.out.println(e.getMessage());
+@Configuration
+@EnableWebSecurity
+public class SecurityConfig {
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        http
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/login").permitAll()
+                .requestMatchers("/css/**").permitAll()
+                .requestMatchers("/usuarios/**").hasRole("ADMIN")
+                .requestMatchers("/configuracion/**").hasRole("ADMIN")
+                .requestMatchers("/productos/**", "/inventario/**", "/proveedores/**", 
+                                 "/compras/**", "/reportes/**").hasAnyRole("ADMIN", "SUPERVISOR")
+                .anyRequest().authenticated()
+            )
+            .formLogin(form -> form
+                .loginPage("/login")
+                .defaultSuccessUrl("/", true)
+                .permitAll()
+            )
+            .logout(logout -> logout
+                .logoutSuccessUrl("/login?logout")
+                .permitAll()
+            );
+        return http.build();
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
 }
 ```
---- 
 
-## Funcionamiento del conjunto de interfasez
-Con el fin de poder manejar la base de datos de una manera menos tecnica para el usuario final se hace uso de dos metodos principales, `Public DefaultTable Mostar` y `private void ButtonGuardarActionPerformed(java.awt.event.ActionEvent evt)`.
+### 1.2 Carga de Usuarios (`UsuarioDetailsService.java`)
+La clase `UsuarioDetailsService` implementa `UserDetailsService` de Spring Security, actuando como puente entre la entidad `Usuario` de la base de datos y la interfaz `UserDetails` de Spring. Asigna el prefijo `ROLE_` a los roles del sistema (`ROLE_ADMIN`, `ROLE_SUPERVISOR`, `ROLE_CAJERO`).
 
-### Metodo mostrar
-El metodo `mostar` hace uso de 2 strings arrays los cuales guardan el nombre y la cantidad de las columnas, segudo de un `try catch` el cual utiliza la sentencia sql `select * from tu tabla` para visualizar los datos y un bucle while para ordenar los datos pedidos dentro de la tabla ya propuesta en la interfaz, apoyandose de los arrays anteriores.
-
-**Ejemplo practico**
-```java
-    public DefaultTableModel mostrarVentas(){
-        String[] nombreColumnas={"id_venta","Producto","Cantidad","Precio","Descuento"};   //nombre de las tablas a visualizar
-        String[] registros=new String[4];                         //numero de tablas a visualizar
-        DefaultTableModel modelo=new DefaultTableModel(null,nombreColumnas);
-        PreparedStatement ps=null;
-        ResultSet rs=null;
-        try {
-            Conexion_BD conect=new Conexion_BD();
-            Connection con=conect.conectar();
-            ps = con.prepareStatement("select * from ventas");    //sentencia para solisitar los datos a visualizar
-            rs=ps.executeQuery();
-            while(rs.next()){
-            //tablas a visualizar
-            registros[0]=rs.getString("Id_venta");
-            registros[1]=rs.getString("Producto");
-            registros[2]=rs.getString("Cantidad");
-            registros[3]=rs.getString("Precio");
-            registros[4]=rs.getString("Descuento");
-            modelo.addRow(registros);
-            Table_Ventas.setModel(modelo);
-            }
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(null, "Error al conectar");
-        }return modelo;
-    }
-```
-
-### Metodo guardar
-EL funcionamiento de guardado radica en el uso de un `try catch`, donde antes se confirma la conexion a la base de datos, una ve confirmada, dentro del try se hace uso de la variable ps (PreparedStatement) para la sentencia sql `insert into alumnos(clave,nombre,domicilio,telefono,correo_electronico,genero) values(?,?,?,?,?,?)` (por poner un ejemplo), seguido de sets strings para poder ingresar los vaores de su preferencia la tabla.
-**Ejemplo practico**
-```java
-Conexion_BD conect=new Conexion_BD();
-        Connection con=conect.conectar();
-        try {
-            ps = con.prepareStatement("insert into Deudores(id_Ventas,Nombre,Monto_pendiente) values(?,?,?)");  //sentencai sql 
-            ps.setString(1, TFNumVenta.getText());
-            ps.setString(2, TFDeudor.getText());
-            ps.setString(3, TFDeuda.getText());
-            ps.executeUpdate();                     //guardar los valores ingresados
-            JOptionPane.showMessageDialog(null, "Deudor registrado con exito");   //mensaje de exito
-            limpiar();                  //limpiar los text field
-            con.close();                //concluye la operacion
-        } catch (Exception e) {         //se activa en caso de fallas
-            JOptionPane.showMessageDialog(null, "Error: " + e.getMessage());   //imprime exactamente donde fallo la operacion
-            System.out.println(e.getMessage());
-        }
-```
-
-### Metodo limpiar
-Para poder agilizar el registro de productos, dentro del funcionamiento de los metodos para guardar se incluye un metodo limpiar, el cual lo que hace es que, una vez capturados los datos para la base de datos, remplaza todos los datos de los text field a un espacio vacio, visto graficamente como " ".
-**Ejemplo practico**
-```java
-    public void limpiar(){
-    Proudcto_nombre.setText(" ");
-    Costo.setText(" ");
-    Stock.setText(" ");
-    Precio_venta.setText(" ");
-    }
-```
-
-### metodo elimianr
-Con el fin de poder realizar una manipulacion eficiente de la base de datos, elmetodo elimnar funciona en base a un apartado espesifico en el cual se usa el id del regitro para eliminar, el boton eliminar esta unicamente cordinado con este apartado, a diferencia del metodo guardar que esta cordinado con casi todo los elementos de la tabla.
-mediante el uso de la sentencia `delete` en mysql, se busca el valor ingresado en el apartado de eliminar para ver si hay una coinsidencia, en caso de averla, se elimina el registro.
-**Ejemplo practico**
-```java
-    Conexion_BD conect=new Conexion_BD();
-        Connection con=conect.conectar();
-        try {
-            ps = con.prepareStatement("delete from Productos where id_Productos=?");        //introduce el registro a eliminar
-            ps.setInt(1, Integer.parseInt(Id.getText()));                                   //busca el resgistro a eliminar
-            ps.executeUpdate();
-                JOptionPane.showMessageDialog(null, "Producto eliminado con exito");
-                limpiar();      //limpia los text field
-            con.close();        //cierra la operacion
-        } catch (Exception e) {     //en caso de aver un fallo
-            JOptionPane.showMessageDialog(null, "Error: " + e.getMessage());   //imprime exactamente donde fallo
-            System.out.println(e.getMessage());
-        }
-```
----
-
-## Funcionamiento de la interfaz grafica de ventas
-Esta seccion aborda de la mejor manera posible el funcionamiento del archivo [FrmInterfazVentas](https://github.com/JesusLuis493/Punto-de-venta-mi-lupita/blob/master/src/negocio_mi/lupita/FrmInterfazVentas.java), esto devido a que en este archivo se maneja un caso particular de funcionamiento.
-
-### Contexto
-Con el fin de abstraer un poco la interfaz con el fin de facilitar el uso del usuario final se opto por unificar en una misma interfaz las tablas de `Ventas` y `Detalles_ventas`, de tal manera que se pudieran llenar los datos relevantes para ambas tablas y en la parte inferior visualizar un reporte de ventas conformado por la informacion de ambas tablas.
-**consultar el documento [Estado_actual.md](https://github.com/JesusLuis493/Punto-de-venta-mi-lupita/blob/master/docs/Estado_actual%20.md) en la fecha `21 de mayo del 2026` dentro del apartado de `login/interfaz` para mayor informacion.
+### 1.3 Credenciales de Entorno
+Para evitar la exposición de secretos en el control de versiones, la conexión y el usuario semilla inicial leen sus valores desde variables de entorno:
+- `DB_PASSWORD`: Contraseña obligatoria de conexión a la base de datos MySQL.
+- `ADMIN_PASSWORD`: Contraseña opcional para la creación del usuario inicial `admin` mediante `DataSeedConfig` (valor por defecto: `admin123`).
 
 ---
 
-## 👨‍💻 Autor
-Jesús Luis | 4to Semestre - Ingeniería en Sistemas
+## 2. Persistencia de Datos y Modelo JPA
 
-## 📝 Licencia
-MIT License - Ver [LICENSE](LICENSE)
+El acceso directo mediante `java.sql.Connection` y `DriverManager` fue sustituido por **Spring Data JPA / Hibernate**, utilizando repositorios que extienden `JpaRepository`.
+
+### 2.1 Solución al Case-Sensitivity en Linux (Uso de Backticks)
+En entornos Linux con MySQL (`lower_case_table_names = 0`), los nombres de las tablas discriminan mayúsculas y minúsculas. Dado que la estrategia predeterminada de Spring Boot (`SpringPhysicalNamingStrategy`) convierte los nombres de entidad a minúsculas, se implementó el uso explícito de comillas invertidas (backticks) en las anotaciones `@Table` y `@Column` para preservar la nomenclatura exacta de la base de datos.
+
+```java
+@Entity
+@Table(name = "`Productos`")
+@Getter @Setter
+public class Producto {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "`id_Productos`")
+    private Integer id;
+
+    @Column(name = "`Producto`")
+    private String nombre;
+
+    @Column(name = "`Stock`")
+    private Integer stock;
+
+    @Column(name = "`Precio_venta`")
+    private Double precioVenta;
+
+    @Column(name = "`categoria`")
+    private String categoria;
+
+    @Column(name = "`codigo_barras`")
+    private String codigoBarras;
+
+    @Column(name = "`stock_minimo`")
+    private Integer stockMinimo;
+}
+```
+
+---
+
+## 3. Lógica Transaccional y Capa de Servicios
+
+Toda la lógica de negocio se centralizó en la capa de servicios mediante anotaciones `@Service` y `@Transactional`, garantizando la integridad relacional en operaciones compuestas.
+
+### 3.1 Procesamiento de Ventas y Pagos Parciales (`VentaService.java`)
+El método `registrarVenta` realiza en una única transacción:
+1. Cálculo de subtotales por producto y aplicación del IVA fijo del 16%.
+2. Actualización de inventario mediante la deducción de stock.
+3. Registro de la cabecera en `Ventas` y los ítems en `Detalles_venta`.
+4. Creación automática de un registro en `Deudores` si el monto recibido es menor al total de la venta (pago parcial), asignando el nombre capturado o el valor por defecto "Cliente sin nombre".
+
+```java
+@Service
+public class VentaService {
+
+    @Autowired
+    private VentaRepository ventaRepository;
+    @Autowired
+    private DetalleVentaRepository detalleVentaRepository;
+    @Autowired
+    private ProductoService productoService;
+    @Autowired
+    private DeudorRepository deudorRepository;
+
+    @Transactional
+    public Venta registrarVenta(List<CarritoItem> items, Double montoRecibido, String clienteNombre, String metodoPago) {
+        double subtotalVenta = 0.0;
+        for (CarritoItem item : items) {
+            subtotalVenta += item.getPrecio() * item.getCantidad();
+            productoService.descontarStock(item.getProductoId(), item.getCantidad());
+        }
+        
+        double totalConIva = subtotalVenta * 1.16;
+
+        Venta venta = new Venta();
+        venta.setFecha(new Date());
+        venta.setMontoRecibido(montoRecibido);
+        venta.setMetodoPago(metodoPago);
+        venta = ventaRepository.save(venta);
+
+        for (CarritoItem item : items) {
+            DetalleVenta detalle = new DetalleVenta();
+            detalle.setVenta(venta);
+            detalle.setProducto(productoService.buscarPorId(item.getProductoId()));
+            detalle.setCantidad(item.getCantidad());
+            detalle.setPrecioUnitario(item.getPrecio());
+            detalle.setSubtotal(item.getPrecio() * item.getCantidad());
+            detalleVentaRepository.save(detalle);
+        }
+
+        if (montoRecibido < totalConIva) {
+            Deudor deudor = new Deudor();
+            deudor.setVenta(venta);
+            deudor.setNombre(clienteNombre != null && !clienteNombre.isBlank() ? clienteNombre : "Cliente sin nombre");
+            deudor.setMontoPendiente(totalConIva - montoRecibido);
+            deudorRepository.save(deudor);
+        }
+
+        return venta;
+    }
+}
+```
+
+---
+
+## 4. Capa de Controladores y Vistas Thymeleaf
+
+La interfaz Swing antigua fue reemplazada por una aplicación web responsiva en **Thymeleaf**, **HTML5** y **Bootstrap 5**, aplicando una paleta de identidad visual técnica (marfil `#F4F1EA` y verde `#3F6B2C`).
+
+### 4.1 Navegación Modular y Objetos de Sesión
+- **`CarritoController`**: Utiliza un objeto de sesión DTO (`CarritoItem`) para permitir la adición, modificación y eliminación de productos antes de procesar el cobro.
+- **`PanelController`**: Carga en el panel principal el resumen de ventas del día, el total generado, la lista de productos con stock bajo y los deudores pendientes (`DeudorRepository.findAll(Sort.by(DESC, "id"))`).
+- **Ticket Térmico**: Renderizado en `venta/ticket.html` con un diseño autocontenido de estilo recibo impreso (monoespaciado y bordes punteados), ejecutable directamente mediante `window.print()`.
+
+---
+
+## 5. Procedimientos Almacenados y Triggers en MySQL
+
+Para cumplir con los requerimientos analíticos y de protección a nivel de base de datos, se integraron objetos avanzados en MySQL en el script `Scripts/Migraciones/09_procedimientos_trigger.sql`.
+
+### 5.1 Procedimientos Almacenados
+- **`sp_ventas_por_rango(fecha_inicio, fecha_fin)`**: Consulta las ventas totales agrupadas por día en un rango de fechas.
+- **`sp_top_productos_vendidos(limite)`**: Utiliza SQL dinámico para obtener los $N$ productos más vendidos sin problemas de parámetros en cláusulas `LIMIT`.
+- **`sp_productos_stock_bajo()`**: Lista los productos cuyo stock actual es menor o igual a su `stock_minimo`.
+
+### 5.2 Trigger Protector de Inventario (`trg_valida_stock_no_negativo`)
+Para prevenir inconsistencias de sobreventa independientemente del cliente que modifique la base de datos, se añadió un trigger de validación `BEFORE UPDATE`:
+
+```sql
+DELIMITER //
+CREATE TRIGGER trg_valida_stock_no_negativo
+BEFORE UPDATE ON Productos
+FOR EACH ROW
+BEGIN
+    IF NEW.Stock < 0 THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Error: El stock del producto no puede quedar en un valor negativo';
+    END IF;
+END //
+DELIMITER ;
+```

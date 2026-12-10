@@ -1,156 +1,84 @@
-# Estado actual
-**version :** beta.
-**fecha :** 19 de mayo del 2026.
-Este documento redacta el estado actual del pryecto `Punto de venta mi lupita`, detallando las funciones implemetadas, cobertura de errores y el estado actual de la documentacion tecnica.
+# Estado Actual del Proyecto - Punto de Venta Mi Lupita
 
-## 📋 Tabla de Contenidos
-- [Base de datos](#-Base-de-datos)
-- [Login/Interfaz](#-Login/Interfaz)
-- [Documentacion relacionada](#-Documentacion-relacionada)
---- 
+**Versión:** v2.0.0-spring-boot  
+**Estado:** Finalizado y listo para entrega / exposición  
+**Tag Git:** `v2.0.0-spring-boot` en rama `feature/spring-boot-migration`  
+**Fecha:** Diciembre 2026  
 
-## Base de datos
-- 19 de mayo del 2026
-Durante la creacion de las interfasez para el usuario se encontro una fuerte incongruencia segun1 el plan de la base de datos, se propone la idea de refactorizar el esuqema de la base de datos y crear una vase de datos nueva, adaptada a las nesesidades del cliente.
+---
 
-### Propuesta de refactorizacion
-- [ ] Tabla ventas
-```
-- Producto [varchar(45)]
-- cantidad [int]
-- Precio   [float]
-- Descuento[float]
-```
-- [ ] Tabla Inventario
-```
-- Producto [varchar(45)]
-- cantidad [int]
-- Precio   [float]
-```
-- [ ] Tabla Deudores
-```
-- Nombre [varchar(45)]
-- cantidad [int]
-```
-- [ ] Tabla reporte
-```
-- Producto [varchar(45)]
-- cantidad [int]
-- Precio   [float]
-```
+## 📋 Resumen Ejecutivo
 
-- 21 de mayo del 2026
-Se rechazo la propuesta anterior de BD devido a una redundancia entre tablas y la falta de claves primarias y foraneas, en su lugar se creo una [nueva propuesta de base de datos](https://github.com/JesusLuis493/Punto-de-venta-mi-lupita/blob/master/Imagenes/DiagramaER_BD_0.2.png), la cual consta de 4 tablas en lugar de las 6 originales, [Consultar diagrama anterior](https://github.com/JesusLuis493/Punto-de-venta-mi-lupita/blob/master/Imagenes/DiagramaER_BD_0.1.png)
-Devido a la refactorizacion de la base de datos, se devio modificar las interfazes para hacer que el nuevo esquema funcionara, el resultado desemboco en la adicion de una sona para incertar datos.
---- 
+El proyecto **Punto de Venta Mi Lupita** ha concluido con éxito su proceso de migración tecnológica desde la versión monolítica legacy en Java Swing/Ant hacia una plataforma web completa en **Spring Boot 4**, **Spring Security**, **Thymeleaf** y **MySQL 8.0**. 
 
-## Login/Interfaz
-- 19 de mayo del 2026
-Se llevo acabo una refactorizacion en el backend del login
-**Descripcion:** Durante las labores de estructuracion de planteo conectar el login directamente a la base de datos para guardar ususarios y contraseñas, devido a complicasiones entre la concepsion de la base de datos y el la estructura en java se opto por guardar usuarios y contraseñas de manera local dentro del mismo login.
+Se han construido, probado y verificado el **100% de los 8 módulos funcionales** requeridos en el alcance del proyecto MVP, junto con la incorporación de objetos avanzados en MySQL (procedimientos almacenados y triggers) exigidos para la evaluación final.
 
-**Advertencia: Esta medida vuelve realmete inseguro el login al poder accesar a dichos datos mediante la carpeta de src, en caso de hacer fork tomaarlo en cuenta**
---- 
+---
 
-- 21 de mayo del 2026
-Se agregaron secciones de llenado para las diferentes inrfazes del punto de venta, `ventas`, `inventario`, `deudores`, esto con el fin de mantener las tablas de las interfazes **unicamnente para visualizar informacion**, dichas interfazes ya estan dotadas con votones para eliminar y guardar los registros sin nesesidad de tocar el backend dorectamente.
-Adicionalmente se elimino la interfaz de reportes, devido a que su funcion era solo visualizar las ventas realizadas, de manera que se muestren los datos claves de la venta, se opto por eliminar el archivo de interfaz e integrarlo dentro de la interfaz de ventas, esto con el fin de optimizar proseso de gestion.
-![Imagen de la nueva interfaz](https://github.com/JesusLuis493/Punto-de-venta-mi-lupita/blob/master/Imagenes/Interfaz%20de%20usuario%20_ventas.png)
+## 🛠️ Evolución del Desarrollo por Etapas
 
-- **Advertencia: aun no se a trabajado en las solisitudes de la interfaz a la base de datos para visualizar los datos deseados**
-- **Advertencia: aun no se a trabajado en las conexiones a la nueva base de datos**
---- 
+### 1️⃣ Semanas 1 y 2: Fundamentos y Seguridad
+- **Depuración Legacy**: Eliminación del código Swing desactualizado (`FrmLogin.java`, `FrmInterfazVentas.java`, etc.).
+- **Migración a Spring Boot 4**: Configuración de dependencias Maven (`spring-boot-starter-webmvc`, `spring-boot-starter-data-jpa`, `spring-boot-starter-security`, `spring-boot-starter-thymeleaf`).
+- **Remediación de Seguridad**: Eliminación de contraseñas expuestas en texto plano. Implementación de variables de entorno (`DB_PASSWORD`, `ADMIN_PASSWORD`) y hashing de contraseñas con **BCrypt**.
 
-- 23 de mayo del 2026
-Se realizo una correccion importante para el correcto funcinamiento del boton de eliminar dentro de las interfases de usuario, se llevo acabo la adicion de un `text field` el cual estara encargado de pedir el id del registro que se desea eliminar.
-Dentro del codigo del boton de eliminar se corrigio la sentencia dentro del try catch para cordinar el input del text field con los campos de la base de datos.
-```java
-        try {
-            ps = con.prepareStatement("delete from Productos where id_Deudores=?");
-            ps.setInt(1, Integer.parseInt(Id.getText()));
-            int res = ps.executeUpdate();
-```
---- 
+### 2️⃣ Semana 3: Core del Punto de Venta y Fix Linux
+- **Fix de Case-Sensitivity en MySQL/Linux**: Corrección del error `SchemaManagementException: missing table` provocado por `lower_case_table_names = 0` en Linux mediante el uso explícito de comillas invertidas (backticks) en las anotaciones `@Table(name = "\`Nombre\`")` y `@Column(name = "\`Campo\`")`.
+- **Módulo de Productos Ampliado**: Incorporación de campos `categoria`, `codigo_barras` y `stock_minimo`.
+- **Punto de Venta & Carrito**: Objeto DTO en sesión (`CarritoItem`), cálculo de IVA (16%), deducción automática de stock y generación de ticket de compra imprimible vía `window.print()`.
+- **Panel Principal**: Dashboard con tarjetas de estadísticas (ventas del día, total generado, top productos y lista de deudores).
 
-- 24 de mayo del 2026
-**Ubicasion :** Interfaz de usuario ventas
-Se sustitulle el `try` dentro de el metodo de guardado de `FrmInterfazVentas` devido a omision de las instrucciones con `ps1`, ejecutando solo la sentencai sql inicial y por consecuente llando solo la tabla de ventas.
-**Codigo original***
-```java
-ps = con.prepareStatement("insert into Ventas(Fecha,Descuento,Monto_resivido) values(?,?,?)");
-            ps.setString(1, TFFecha_venta.getText());
-            ps.setString(2, TFDescuento.getText());
-            ps.setString(3, TFMontoResivido.getText());
-            
-            //se ignora completamente la segunda instruccion de ps1
-ps1 = con.prepareStatement("insert into Detalles_venta(id_Productos,Cantidad,Precio_uitario,Subtotal) values(?,?,?,?)");
-            ps1.setString(1, TFProducto.getText());
-            ps1.setString(2, TFCantidad.getText());
-            ps1.setString(3, TFPrecioProducto.getText());
-            ps1.setString(4, TFSubtotal.getText());
-```
-**cambio de sentencia**
-```java
-//Codigo hidrido base ia
-            Conexion_BD conect = new Conexion_BD();
-            Connection con = conect.conectar();
+### 3️⃣ Semana 4: Módulos Complementarios e Identidad Visual
+- **Módulos Finalizados**:
+  - **Proveedores y Compras**: Gestión de proveedores y registro de compras con actualización automática de stock.
+  - **Inventario**: Ajustes manuales de entrada/salida de stock con validación de disponibilidad.
+  - **Configuración**: Configuración general del negocio (singleton).
+  - **Reportes**: Generación de reportes de ventas por rango de fechas, top productos y exportación a formato CSV.
+- **Rediseño Visual & Fix de Assets**: Aplicación de la plantilla responsiva Bootstrap 5 con paleta técnica marfil/verde (`identidad.css`). Solución al error de bloqueo anónimo en Spring Security añadiendo `.requestMatchers("/css/**").permitAll()`.
 
-            // Inicia transacción
-            con.setAutoCommit(false);
+### 4️⃣ Bloque de Cierre: Verificación Integrada y Base de Datos Avanzada
+- **Verificación de Pagos Parciales**: Confirmación del flujo de venta donde un pago inferior al total genera automáticamente una entrada en la tabla `Deudores` con el monto pendiente correcto.
+- **Control de Acceso RBAC**: Confirmación de la restricción de rutas según el rol del usuario (`ADMIN`, `SUPERVISOR`, `CAJERO`), verificando que los cajeros tengan acceso bloqueado (HTTP 403) en rutas administrativas.
+- **Procedimientos Almacenados y Trigger**: Creación y verificación en MySQL del script `09_procedimientos_trigger.sql` (commit `f835b02`).
 
-            // 1INSERT en Ventas
-            ps = con.prepareStatement(
-                "INSERT INTO Ventas(Fecha, Descuento, Monto_resivido) VALUES(?, ?, ?)",
-                Statement.RETURN_GENERATED_KEYS  // ← Obtiene el ID generado
-            );
-            ps.setString(1, TFFecha_venta.getText());
-            ps.setDouble(2, Double.parseDouble(TFDescuento.getText()));
-            ps.setDouble(3, Double.parseDouble(TFMontoResivido.getText()));
-            ps.executeUpdate();
+---
 
-            // 2️Obtener el ID de la venta insertada
-            rs = ps.getGeneratedKeys();
-            int idVenta = 0;
-            if (rs.next()) {
-                idVenta = rs.getInt(1);
-            }
+## 📊 Estado de Cobertura de los 8 Módulos MVP
 
-            // 3️INSERT en Detalles_venta CON el ID de venta
-            ps1 = con.prepareStatement(
-                "INSERT INTO Detalles_venta(id_Venta, id_Productos, Cantidad, Precio_unitario, Subtotal) VALUES(?, ?, ?, ?, ?)"
-            );
-            ps1.setInt(1, idVenta);  // ← ID de la venta recién insertada
-            ps1.setInt(2, Integer.parseInt(TFProducto.getText()));
-            ps1.setInt(3, Integer.parseInt(TFCantidad.getText()));
-            ps1.setDouble(4, Double.parseDouble(TFPrecioProducto.getText()));
-            ps1.setDouble(5, Double.parseDouble(TFSubtotal.getText()));
-            ps1.executeUpdate();
+| # | Módulo | Estado | Descripción de Implementación |
+| :-: | :--- | :-: | :--- |
+| **1** | **Usuarios y Seguridad** | ✅ Completado | Autenticación BCrypt, gestión de roles (`ADMIN`, `SUPERVISOR`, `CAJERO`) y vistas protegidas. |
+| **2** | **Panel Principal** | ✅ Completado | Dashboard interactivo con resumen diario, alertas de stock bajo y tabla de deudores. |
+| **3** | **Productos Ampliado** | ✅ Completado | Catálogo completo con categorías, códigos de barras y umbrales de stock mínimo. |
+| **4** | **Punto de Venta** | ✅ Completado | Carrito de compras en sesión, procesamiento transaccional, pago parcial y ticket imprimible. |
+| **5** | **Inventario** | ✅ Completado | Entradas/salidas de stock con registro de movimientos y rechazo de salidas inválidas. |
+| **6** | **Proveedores y Compras** | ✅ Completado | Registro de proveedores, compras de reabastecimiento e incremento automático de stock. |
+| **7** | **Configuración** | ✅ Completado | Parámetros del negocio guardados en entidad singleton (`id=1`). |
+| **8** | **Reportes** | ✅ Completado | Consultas analíticas de ventas y top productos con exportación de datos a CSV. |
 
-            // 4️Confirma todo
-            con.commit();
-            JOptionPane.showMessageDialog(null, "Venta registrada correctamente");
+---
 
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(null, "Error: " + e.getMessage());
-            System.out.println(e.getMessage());
-        }
-```
-**Advertencia: este cambio no asegura aun el correcto funcionamiento de la interfaz, aun se sigue testeando la funcionalidad para que cuadre con la base de datos**
+## 🗄️ Estado de Objetos en Base de Datos (MySQL)
 
-- 25 de mayo del 2026
-Se elimino el `Text Field` de la interfaz de ventas que se encargaba de mostrar el total el momento de realizar una venta, se remplazo por un `Label`, adicionalmente se cambio el `Text Field` correspondiente al `Id_Producto` con un `Spinner` para evitar errores al momento de ingresar valores no numericos.
---- 
+- **`sp_ventas_por_rango(fecha_inicio, fecha_fin)`**: ✅ Operativo (consulta ventas agrupadas por fecha).
+- **`sp_top_productos_vendidos(limite)`**: ✅ Operativo (consulta Top N productos vía SQL dinámico).
+- **`sp_productos_stock_bajo()`**: ✅ Operativo (lista productos con `Stock <= stock_minimo`).
+- **`trg_valida_stock_no_negativo`**: ✅ Operativo (bloquea cualquier `UPDATE` que deje el stock en valores negativos con error `45000`).
 
-## Documentacion relacionada
+---
 
-Actualmente se cuenta con los archivos de:
-- [Notas_Tecnicas](https://github.com/JesusLuis493/Punto-de-venta-mi-lupita/blob/master/docs/Notas_Tecnicas.md) Explica el funcionamiento de codigo
-- [Arquitectura.md](https://github.com/JesusLuis493/Punto-de-venta-mi-lupita/blob/master/docs/Arquitectura.md): muestra la composision del proyecto de menra general
-- [Estado_actual.md](https://github.com/JesusLuis493/Punto-de-venta-mi-lupita/blob/master/docs/Estado_actual%20.md): este documento, redacta errores y observaciones
-- [Imagenes](https://github.com/JesusLuis493/Punto-de-venta-mi-lupita/tree/master/Imagenes): Contiene material grafico como el diseño de las interfazes y los diagrams de la base de datos)
+## ⚖️ Deuda Técnica Consciente y Aceptada
+
+Los siguientes ítems constituyen deuda técnica consciente que no bloquea la entrega académica ni la presentación del sistema:
+
+1. **Workflow de GitHub Actions (Ant vs Maven)**: El archivo `.github/workflows/ant.yml` permanece desactualizado de la fase previa Ant. Se decidió conscientemente no modificarlo para priorizar la entrega funcional del sistema.
+2. **Historial de Git con Credencial Expuesta (Commit `f16d946`)**: La contraseña expuesta en el historial antiguo fue rotada inmediatamente en la base de datos real. El riesgo práctico está mitigado y la limpieza de historial se pospone a una versión post-entrega.
+3. **Unificación de Contraseñas en Entorno Local**: Durante las pruebas locales de desarrollo se utilizó el mismo valor para `DB_PASSWORD` y `ADMIN_PASSWORD`.
+
+---
 
 ## 👨‍💻 Autor
-Jesús Luis | 4to Semestre - Ingeniería en Sistemas
+Jesús Luis | Ingeniería en Sistemas
 
 ## 📝 Licencia
 MIT License - Ver [LICENSE](LICENSE)
