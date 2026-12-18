@@ -1,0 +1,71 @@
+name: Build, test y validación de imagen Docker
+
+on:
+  push:
+    branches: [ feature/spring-boot-migration, master ]
+    paths:
+      - 'src/**'
+      - 'pom.xml'
+      - 'Dockerfile'
+      - 'docker-compose.yml'
+      - 'docker/**'
+      - 'Scripts/Migraciones/**'
+  pull_request:
+    branches: [ master ]
+
+jobs:
+  build-test-docker:
+    runs-on: ubuntu-latest
+    env:
+      # Contraseña efímera solo para este job de CI, no es la real de ningún
+      # entorno. Se exporta igual que en local/desarrollo (ver README).
+      DB_PASSWORD: ci_password_no_es_real
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      # Solo el servicio de BD: carga el esquema completo (00 base + 9
+      # migraciones) vía los init scripts de docker-compose.yml. --wait
+      # espera a que el healthcheck de mysql pase antes de continuar.
+      - name: Levantar MySQL (docker compose) con el esquema real
+        run: docker compose up -d --wait db
+
+      # Corre el único test real que existe hoy (contextLoads, @SpringBootTest).
+      # Como ddl-auto=validate, si el esquema de la BD y las entidades JPA no
+      # coinciden, esto falla aquí y no en producción.
+      - name: mvnw test contra la BD real
+        run: ./mvnw -B test
+
+      # Build de la imagen + arranque del stack completo (app + db), para
+      # validar que el Dockerfile compila y que el contenedor de la app
+      # conecta a MySQL como contenedor independiente (red de compose).
+      - name: docker compose up --build (stack completo)
+        run: docker compose up -d --build
+
+      - name: Esperar a que la app responda en :8080
+        run: |
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:8080/login > /dev/null; then
+              echo "App respondiendo."
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "La app no respondió a tiempo."
+          exit 1
+
+      - name: Logs del stack (siempre, útil si algo falló arriba)
+        if: always()
+        run: docker compose logs
+
+      - name: Apagar y limpiar volúmenes
+        if: always()
+        run: docker compose down -v

@@ -1,0 +1,11 @@
+.git
+.github
+target
+Imagenes
+Base de datos
+docs
+Scripts/Tests
+*.md
+.mvn
+mvnw
+mvnw.cmd

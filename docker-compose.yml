@@ -1,0 +1,50 @@
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      # Sin valor por defecto a propósito: igual que application.properties,
+      # si no exportas DB_PASSWORD esto falla rápido en vez de arrancar con
+      # una contraseña vacía o adivinada.
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?Exporta DB_PASSWORD antes de levantar el stack}
+      MYSQL_DATABASE: mydb
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      # Los scripts en /docker-entrypoint-initdb.d se ejecutan UNA sola vez
+      # (solo si el volumen db_data está vacío), en orden alfabético por
+      # nombre de archivo. Por eso están numerados 00..09.
+      - ./docker/mysql-init/00_esquema_base.sql:/docker-entrypoint-initdb.d/00_esquema_base.sql:ro
+      - ./Scripts/Migraciones/01_fix_fk_detalles_venta.sql:/docker-entrypoint-initdb.d/01_fix_fk_detalles_venta.sql:ro
+      - ./Scripts/Migraciones/02_tabla_usuarios.sql:/docker-entrypoint-initdb.d/02_tabla_usuarios.sql:ro
+      - ./Scripts/Migraciones/03_productos_ampliado.sql:/docker-entrypoint-initdb.d/03_productos_ampliado.sql:ro
+      - ./Scripts/Migraciones/04_venta_metodo_pago.sql:/docker-entrypoint-initdb.d/04_venta_metodo_pago.sql:ro
+      - ./Scripts/Migraciones/05_fix_proveedores_autoincrement.sql:/docker-entrypoint-initdb.d/05_fix_proveedores_autoincrement.sql:ro
+      - ./Scripts/Migraciones/06_tabla_compras.sql:/docker-entrypoint-initdb.d/06_tabla_compras.sql:ro
+      - ./Scripts/Migraciones/07_tabla_movimiento_inventario.sql:/docker-entrypoint-initdb.d/07_tabla_movimiento_inventario.sql:ro
+      - ./Scripts/Migraciones/08_tabla_configuracion_negocio.sql:/docker-entrypoint-initdb.d/08_tabla_configuracion_negocio.sql:ro
+      - ./Scripts/Migraciones/09_procedimientos_trigger.sql:/docker-entrypoint-initdb.d/09_procedimientos_trigger.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${DB_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD:?Exporta DB_PASSWORD antes de levantar el stack}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
+      # La app por defecto apunta a localhost:3306 (application.properties),
+      # que dentro de un contenedor no existe. Se sobreescribe solo aquí,
+      # sin tocar el archivo real: Spring Boot mapea esta variable a
+      # spring.datasource.url por "relaxed binding".
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/mydb?useSSL=false&serverTimezone=America/Mexico_City
+    ports:
+      - "8080:8080"
+
+volumes:
+  db_data:
