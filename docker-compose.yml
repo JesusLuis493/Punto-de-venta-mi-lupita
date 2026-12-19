@@ -14,7 +14,7 @@ services:
       # Los scripts en /docker-entrypoint-initdb.d se ejecutan UNA sola vez
       # (solo si el volumen db_data está vacío), en orden alfabético por
       # nombre de archivo. Por eso están numerados 00..09.
-      - ./docker/mysql-init/00_esquema_base.sql:/docker-entrypoint-initdb.d/00_esquema_base.sql:ro
+      - ./Base de datos/00_esquema_base.sql:/docker-entrypoint-initdb.d/00_esquema_base.sql:ro
       - ./Scripts/Migraciones/01_fix_fk_detalles_venta.sql:/docker-entrypoint-initdb.d/01_fix_fk_detalles_venta.sql:ro
       - ./Scripts/Migraciones/02_tabla_usuarios.sql:/docker-entrypoint-initdb.d/02_tabla_usuarios.sql:ro
       - ./Scripts/Migraciones/03_productos_ampliado.sql:/docker-entrypoint-initdb.d/03_productos_ampliado.sql:ro
