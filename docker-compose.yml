@@ -42,7 +42,7 @@ services:
       # que dentro de un contenedor no existe. Se sobreescribe solo aquí,
       # sin tocar el archivo real: Spring Boot mapea esta variable a
       # spring.datasource.url por "relaxed binding".
-      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/mydb?useSSL=false&serverTimezone=America/Mexico_City
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/mydb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Mexico_City
     ports:
       - "3307:3306"
 
