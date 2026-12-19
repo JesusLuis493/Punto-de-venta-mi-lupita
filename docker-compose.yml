@@ -44,7 +44,7 @@ services:
       # spring.datasource.url por "relaxed binding".
       SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/mydb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Mexico_City
     ports:
-      - "3307:3306"
+      - "8080:8080"
 
 volumes:
   db_data:
